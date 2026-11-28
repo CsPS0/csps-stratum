@@ -9,7 +9,10 @@
     - Classic Win32/Qt colours: selection highlight #686B6F with white text, menu highlight,
       link/hot-tracking colour. Applied live with SetSysColors and stored for the next sign-in.
     - Pointer: Bibata Modern Classic (black, as on the KDE laptop) once ..\cursors\Install-BibataCursors.ps1
-      has installed it; otherwise the plain white Windows Default scheme.
+      has installed it; otherwise the plain white Windows Default scheme. So that it survives a reboot,
+      the pointer is also registered as a named scheme, themes may no longer change pointers
+      (ThemeChangesMousePointers=0), and the current .theme file's cursor section is pointed at it
+      (the .theme file is copied next to the JSON backup first; -Restore doesn't touch it).
 
     All values are per-user (HKCU), no elevation. Before changing anything the current values
     are saved to a JSON backup; -Restore <file> puts them back (values that didn't exist are
@@ -94,6 +97,39 @@ Add-Setting $cur '(default)' 'String' $cursorScheme
 Add-Setting $cur 'Scheme Source' 'DWord' $(if ($cursorScheme -eq 'Windows Default') { 2 } else { 1 })
 foreach ($k in $cursors.Keys) { Add-Setting $cur $k 'ExpandString' $(if ($cursors[$k]) { "$cursorDir\$($cursors[$k])" } else { '' }) }
 Add-Setting 'HKCU:\Software\Microsoft\Accessibility' 'CursorType' 'DWord' 0
+# Keep the pointer after a reboot: list it as a named scheme (as Mouse Properties does), and stop the
+# current theme from bringing its own pointers back at sign-in. A theme saved while Accessibility had
+# a pointer colour set carries the *_eoa.cur pointers, which Windows otherwise loads at every sign-in.
+$schemeOrder = 'Arrow', 'Help', 'AppStarting', 'Wait', 'Crosshair', 'IBeam', 'NWPen', 'No', 'SizeNS', 'SizeWE',
+    'SizeNWSE', 'SizeNESW', 'SizeAll', 'UpArrow', 'Hand', 'Pin', 'Person'
+if ($cursorScheme -ne 'Windows Default') {
+    Add-Setting "$cur\Schemes" $cursorScheme 'ExpandString' (($schemeOrder | ForEach-Object { "$cursorDir\$($cursors[$_])" }) -join ',')
+}
+Add-Setting 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes' 'ThemeChangesMousePointers' 'DWord' 0
+
+# The current .theme file's [Control Panel\Cursors] section, rewritten to the same pointers (backed up first).
+function Update-ThemeCursors([string]$backupDir, [string]$path) {
+    if (-not $path) { $path = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes' -ErrorAction SilentlyContinue).CurrentTheme }
+    if (-not $path -or -not (Test-Path -LiteralPath $path)) { return }
+    # Keep the file's own encoding. Without a BOM it's ANSI (Windows' own themes start with
+    # "; Copyright (c) Microsoft Corp." in Windows-1252), so read and write it byte for byte (Latin-1).
+    $bytes = [IO.File]::ReadAllBytes($path)
+    $encoding = if ($bytes.Length -ge 2 -and $bytes[0] -eq 0xFF -and $bytes[1] -eq 0xFE) { [Text.UnicodeEncoding]::new($false, $true) }
+        elseif ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) { [Text.UTF8Encoding]::new($true) }
+        else { [Text.Encoding]::Latin1 }
+    $text = [IO.File]::ReadAllText($path, $encoding)
+    $section = [regex]::Match($text, '(?ms)^\[Control Panel\\Cursors\]\r?\n(.*?)(?=^\[|\z)')
+    if (-not $section.Success) { return }
+    $nl = if ($text -match "`r`n") { "`r`n" } else { "`n" }
+    $body = @("DefaultValue=$cursorScheme") + ($cursors.Keys | ForEach-Object { "$_=$(if ($cursors[$_]) { "$cursorDir\$($cursors[$_])" })" })
+    $new = $text.Substring(0, $section.Groups[1].Index) + ($body -join $nl) + $nl + $nl + $text.Substring($section.Groups[1].Index + $section.Groups[1].Length)
+    if ($new -eq $text) { return }
+    if (-not $PSCmdlet.ShouldProcess($path, 'Point the theme''s cursor section at the same pointers')) { return }
+    $copy = Join-Path $backupDir ("theme-$(Get-Date -Format 'yyyyMMdd-HHmmss')-" + (Split-Path $path -Leaf))
+    Copy-Item -LiteralPath $path -Destination $copy
+    [IO.File]::WriteAllText($path, $new, $encoding)
+    Write-Host "Theme pointers updated: $path (backup: $copy)"
+}
 
 function Get-Current($key, $name) {
     $item = Get-Item -LiteralPath $key -ErrorAction SilentlyContinue
@@ -150,6 +186,7 @@ if ($PSCmdlet.ShouldProcess('accent, highlight and pointer colours', "Set $($set
     New-Item -ItemType Directory -Path (Split-Path $file) -Force | Out-Null
     $backup | ConvertTo-Json -Depth 3 | Set-Content -Path $file -Encoding utf8
     foreach ($s in $settings) { Write-Value $s.Key $s.Name $s.Kind $s.Data }
+    Update-ThemeCursors (Split-Path $file)
     Update-Live
     Write-Host "Applied. Backup: $file"
 }

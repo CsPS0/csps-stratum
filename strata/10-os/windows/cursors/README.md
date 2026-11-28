@@ -17,6 +17,16 @@ gh release download v2.0.7 -R ful1e5/Bibata_Cursor -p Bibata-Modern-Classic-Wind
 
 `Set-MonochromeColors.ps1` saves the previous values first; `-Restore <backup>` puts them back.
 
+**Keeping it after a reboot.** On 2026-11-28 the pointer went back to the default after a restart,
+although the registry still said Bibata. The current theme (`…\Themes\Custom.theme`) listed the
+Ease of Access pointers (`*_eoa.cur`, left over from a pointer colour once set under Accessibility),
+and "themes change mouse pointers" was on, so Windows loaded the theme's pointers at sign-in. The
+script now also:
+- registers the scheme under `Control Panel\Cursors\Schemes` (Mouse Properties lists it);
+- sets `ThemeChangesMousePointers=0`;
+- points the current theme's `[Control Panel\Cursors]` section at the same files. The theme file is
+  copied next to the JSON backup first, and written byte for byte, keeping its encoding.
+
 **Run these in a normal terminal** (Windows Terminal or WezTerm started from Start or the dock), not
 from a terminal inside an MSIX-packaged app such as the Claude desktop app. A packaged app's shells
 get a private copy of `%LOCALAPPDATA%` and of the user registry (`HKCU`). The cursors then land in

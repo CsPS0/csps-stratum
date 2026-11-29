@@ -9,8 +9,8 @@
     - Classic Win32/Qt colours: selection highlight #686B6F with white text, menu highlight,
       link/hot-tracking colour. Applied live with SetSysColors and stored for the next sign-in.
     - Pointer: Bibata Modern Classic (black, as on the KDE laptop) once ..\cursors\Install-BibataCursors.ps1
-      has installed it; otherwise the plain white Windows Default scheme. So that it survives a reboot,
-      the pointer is also registered as a named scheme, themes may no longer change pointers
+      has installed it; otherwise the plain white Windows Default scheme. Bibata is written with its
+      full path and registered as a named scheme, themes may no longer change pointers
       (ThemeChangesMousePointers=0), and the current .theme file's cursor section is pointed at it
       (the .theme file is copied next to the JSON backup first; -Restore doesn't touch it).
 
@@ -57,7 +57,10 @@ $paletteBytes = [byte[]]($palette | ForEach-Object { [Convert]::FromHexString($_
 # has installed it, otherwise Windows' own white Aero scheme.
 if (Test-Path (Join-Path $env:LOCALAPPDATA 'Cursors\Bibata-Modern-Classic\Pointer.cur')) {
     $cursorScheme = 'Bibata-Modern-Classic'
-    $cursorDir = '%LOCALAPPDATA%\Cursors\Bibata-Modern-Classic'
+    # Full path on purpose. With %LOCALAPPDATA% here, the registry still said Bibata after a boot but
+    # Windows showed its stock arrow. Likely (not proven) the variable isn't set yet when Windows loads
+    # the pointers at sign-in. The full path survived restarts and a shutdown; see ..\cursors\README.md.
+    $cursorDir = Join-Path $env:LOCALAPPDATA 'Cursors\Bibata-Modern-Classic'
     $cursors = [ordered]@{
         Arrow = 'Pointer.cur'; Help = 'Help.cur'; AppStarting = 'Work.ani'; Wait = 'Busy.ani'
         NWPen = 'Handwriting.cur'; No = 'Unavailable.cur'; SizeNS = 'Vert.cur'; SizeWE = 'Horz.cur'
@@ -97,9 +100,9 @@ Add-Setting $cur '(default)' 'String' $cursorScheme
 Add-Setting $cur 'Scheme Source' 'DWord' $(if ($cursorScheme -eq 'Windows Default') { 2 } else { 1 })
 foreach ($k in $cursors.Keys) { Add-Setting $cur $k 'ExpandString' $(if ($cursors[$k]) { "$cursorDir\$($cursors[$k])" } else { '' }) }
 Add-Setting 'HKCU:\Software\Microsoft\Accessibility' 'CursorType' 'DWord' 0
-# Keep the pointer after a reboot: list it as a named scheme (as Mouse Properties does), and stop the
-# current theme from bringing its own pointers back at sign-in. A theme saved while Accessibility had
-# a pointer colour set carries the *_eoa.cur pointers, which Windows otherwise loads at every sign-in.
+# List the pointers as a named scheme (as Mouse Properties does), and keep themes from changing them:
+# a theme saved while Accessibility had a pointer colour set carries the *_eoa.cur pointers. This
+# did not stop the reset after a reboot; the full path in $cursorDir above did (2026-11-29).
 $schemeOrder = 'Arrow', 'Help', 'AppStarting', 'Wait', 'Crosshair', 'IBeam', 'NWPen', 'No', 'SizeNS', 'SizeWE',
     'SizeNWSE', 'SizeNESW', 'SizeAll', 'UpArrow', 'Hand', 'Pin', 'Person'
 if ($cursorScheme -ne 'Windows Default') {

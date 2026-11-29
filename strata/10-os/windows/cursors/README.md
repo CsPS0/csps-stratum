@@ -17,11 +17,21 @@ gh release download v2.0.7 -R ful1e5/Bibata_Cursor -p Bibata-Modern-Classic-Wind
 
 `Set-MonochromeColors.ps1` saves the previous values first; `-Restore <backup>` puts them back.
 
-**Keeping it after a reboot.** On 2026-11-28 the pointer went back to the default after a restart,
-although the registry still said Bibata. The current theme (`…\Themes\Custom.theme`) listed the
-Ease of Access pointers (`*_eoa.cur`, left over from a pointer colour once set under Accessibility),
-and "themes change mouse pointers" was on, so Windows loaded the theme's pointers at sign-in. The
-script now also:
+**Keeping it after a reboot: use full paths.** With `%LOCALAPPDATA%\Cursors\...` in the pointer
+values, the pointer went back to Windows' stock `aero_arrow.cur` after a boot. The registry still
+said Bibata and nothing had rewritten it, and reloading the same values after sign-in
+(`SPI_SETCURSORS`) brought Bibata back. `Set-MonochromeColors.ps1` now writes the full path.
+- **Tested on 2026-11-29:** Bibata survived two restarts and one shutdown (off for about three
+  minutes), each a full boot with nothing run in between. The live pointer was compared with the
+  cursor file each time. A longer time off, such as overnight, hasn't been tested.
+- **Likely reason, not proven:** `%LOCALAPPDATA%` isn't set yet when Windows loads the pointers at
+  sign-in. Windows' own per-user pointers use `%USERPROFILE%`.
+- **Not the cause:** the theme. `Custom.theme` did list the Ease of Access pointers (`*_eoa.cur`),
+  but with that fixed the pointer still reset.
+- **Testing a change here:** restart and also shut down. Both boots where the reset was seen came
+  after a shutdown.
+
+From the theme attempt, the script also:
 - registers the scheme under `Control Panel\Cursors\Schemes` (Mouse Properties lists it);
 - sets `ThemeChangesMousePointers=0`;
 - points the current theme's `[Control Panel\Cursors]` section at the same files. The theme file is

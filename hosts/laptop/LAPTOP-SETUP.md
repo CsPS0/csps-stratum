@@ -104,7 +104,7 @@ done
 claude plugin marketplace remove headroom-marketplace || true
 claude plugin marketplace remove piercelamb-plugins || true
 claude plugin disable claude-mem@thedotmack
-claude plugin disable ponytail@ponytail
+claude plugin disable ponytail@ponytail   # for now; enabled below, once its off-by-default setting is in place
 claude plugin list   # expect: superpowers, frontend-design, github, vercel, commit-commands, claude-md-management, LSPs enabled;
                      # claude-mem, ponytail and security-guidance installed but disabled; claude-security gone
 ```
@@ -128,9 +128,29 @@ Back up cache folders first if you want them: `cp -a ~/.claude/plugins/cache "$B
   ```
 
   Add it to your existing `ask` list rather than replacing the list.
+- `env`, `pluginConfigs` and `skillOverrides`:
+  - `PONYTAIL_DEFAULT_MODE=off` starts ponytail off. Without it, and with no saved default, it starts in `full`. It overrides `/ponytail default <mode>`.
+  - `ledger: false` stops ponytail's task log (`~/.config/ponytail/band/`), which is otherwise written after every turn, even when ponytail is off. Plugin options are not read from project settings.
+  - `"one-skill-to-rule-them-all": "name-only"` lists task-observer without its "use during any multi-step task" description. The key is the folder name; `task-observer` does nothing.
 - `skipDangerousModePermissionPrompt: false`.
 - `autoMode`. Change two `environment` lines for the laptop: "Primary use: ... on Arch Linux (Flutter, web, Minecraft modding)" and "Local repos: ~/REPOS/<name> ...". Put your private repo names into the "Repository visibility" line (the snapshot leaves them out on purpose).
 - **Do not copy the snapshot's `hooks.PreToolUse` block**: it runs the Windows `.ps1`. Use the Linux block below instead.
+
+**ponytail and task-observer.** After merging the settings above, enable ponytail:
+
+```sh
+grep -q '"PONYTAIL_DEFAULT_MODE": "off"' ~/.claude/settings.json && claude plugin enable ponytail@ponytail
+```
+
+Then add these lines to `~/.claude/CLAUDE.md`. They are instructions, not a block:
+
+```md
+# Skills that stay off until needed
+- **ponytail** is enabled everywhere but off by default. Use its skills (the main one, review, audit and the others) only when the user asks for ponytail or its mode is on. A general "review this" or "audit this" is not a request for it.
+- **task-observer** (`one-skill-to-rule-them-all`) is off by default. Load it only when the user asks for it or the session clearly needs it, such as the same correction coming up again and again. Ordinary multi-step work is not a reason. Say so when you load it.
+```
+
+`/ponytail` turns it on at `full`, and `/ponytail off` turns it off. The mode is kept per project folder. Starting, resuming or clearing a session in that folder turns it off again, including for other sessions open there. Compaction keeps it.
 
 **Guard hook (Linux port).** It blocks git force pushes and recursive deletes outside `$HOME/REPOS` and the Claude scratch directory (`${TMPDIR:-/tmp}/claude` or `${TMPDIR:-/tmp}/claude-<uid>`). It needs `python3`.
 
@@ -211,18 +231,7 @@ Live test: in a fresh `claude` session, ask it to run `rm -rf /tmp/guard-hook-te
 
 ## 6. Per-repo, git-ignored pieces (not in the snapshot)
 
-**ponytail in the school repos.** Create the file in each school repo. Replace `<school-repo>` with the folder name of your private school repo:
-
-```sh
-for r in "$REPOS/My-School-Projects" "$REPOS/<school-repo>"; do
-  [ -d "$r" ] || { echo "skipped, not found: $r"; continue; }
-  mkdir -p "$r/.claude"
-  [ -e "$r/.claude/settings.local.json" ] && cp -a "$r/.claude/settings.local.json" "$B/$(basename "$r").settings.local.json"
-  printf '{\n    "enabledPlugins": {\n        "ponytail@ponytail": true\n    }\n}\n' > "$r/.claude/settings.local.json"
-done
-```
-
-If a repo already has a `settings.local.json` with other keys, add the `enabledPlugins` entry to it by hand instead of overwriting.
+**ponytail needs no per-repo file any more.** It is enabled for every project (step 5). A school repo's older `settings.local.json` with `"ponytail@ponytail": true` does no harm, and ponytail starts off there too.
 
 **dart MCP, local to the Flutter repo.** Run in a terminal (not inside a Claude session), from inside the repo:
 
@@ -304,9 +313,9 @@ In the Antigravity app: **Settings > Permissions > This Computer > Permission Pr
 
 ## 9. Check
 
-`~/.agents/RULES.md` was copied from the desktop on 2026-11-27; a fresh `claude -p` on the laptop loads both it and `~/.agents/ENV.md`. Still open: the Antigravity app's Permission Preset and Remote Control (GUI), the second school repo in step 6, and the rest of the fresh-session checks below.
+`~/.agents/RULES.md` was copied from the desktop on 2026-11-27; a fresh `claude -p` on the laptop loads both it and `~/.agents/ENV.md`. Still open: the Antigravity app's Permission Preset and Remote Control (GUI), the 2026-12-01 ponytail and task-observer settings in step 5, and the rest of the fresh-session checks below.
 
 - `claude plugin list`, `claude mcp list` (from `~`, from `$REPOS/pala`, from a school repo), `agy mcp list`, `agy plugin list`.
-- Fresh Claude session in a school repo: ponytail skills listed; `/memory` shows `~/.agents/RULES.md`.
+- Fresh Claude session in any repo: ponytail skills listed but its mode off until `/ponytail`; task-observer listed by name only. In a school repo, `/memory` shows `~/.agents/RULES.md`.
 - Antigravity: ask "Which agent owns Roblox work, according to my rules?" → Claude Code.
 - Restart both apps.

@@ -50,7 +50,7 @@ developer_toolchains:
 
 ai_assistant_ecosystem:
   google_antigravity: "Antigravity 2.34.0 (Gemini 3.8, Auto preset, sandbox on; Chrome DevTools, Context7, Flutter, Firebase, GCP)"
-  claude_code: "Claude Code (Sonnet default, Fable advisor; superpowers, frontend-design; ponytail in school repos only)"
+  claude_code: "Claude Code (Sonnet default, Fable advisor; superpowers, frontend-design; ponytail everywhere, off by default)"
   openai_codex: "OpenAI Codex CLI (elevated Windows sandbox, computer-use, Zed integration)"
   shared_mcp: ["GitHub MCP", "Vercel MCP", "Dart MCP"]
   shared_rules: "~/.agents/RULES.md (Claude Code and Antigravity)"

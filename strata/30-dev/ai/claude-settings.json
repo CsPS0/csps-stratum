@@ -82,7 +82,7 @@
     "frontend-design@claude-plugins-official": true,
     "github@claude-plugins-official": true,
     "php-lsp@claude-plugins-official": true,
-    "ponytail@ponytail": false,
+    "ponytail@ponytail": true,
     "pyright-lsp@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": false,
     "superpowers@claude-plugins-official": true,
@@ -112,5 +112,18 @@
   "autoUpdatesChannel": "latest",
   "skipDangerousModePermissionPrompt": false,
   "theme": "dark",
-  "switchModelsOnFlag": true
+  "switchModelsOnFlag": true,
+  "env": {
+    "PONYTAIL_DEFAULT_MODE": "off"
+  },
+  "pluginConfigs": {
+    "ponytail@ponytail": {
+      "options": {
+        "ledger": false
+      }
+    }
+  },
+  "skillOverrides": {
+    "one-skill-to-rule-them-all": "name-only"
+  }
 }

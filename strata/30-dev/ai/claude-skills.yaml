@@ -8,7 +8,7 @@ assistant:
 installed_skills:
   - name: "one-skill-to-rule-them-all"
     path: "~/.claude/skills/one-skill-to-rule-them-all"
-    role: "Background watcher capturing repetitive multi-step actions into reusable skills"
+    role: "task-observer: turns repeated work and corrections into skill updates. Off by default (name-only); loaded only when a session needs it"
   - name: "graphify"
     path: "~/.claude/skills/graphify"
     role: "Whole-repository knowledge graph builder and visual architecture mapper"
@@ -36,6 +36,8 @@ enabled_plugins:
       role: "Distinctive, production-grade UI and page design"
 
   code_quality_and_editing:
+    - name: "ponytail"
+      role: "Smallest-change coding mode. Off by default (PONYTAIL_DEFAULT_MODE=off, task log off); /ponytail turns it on"
     - name: "claude-md-management"
       role: "Audits and updates CLAUDE.md project memory files"
 
@@ -54,9 +56,9 @@ enabled_plugins:
     - "php-lsp"
 
 project_scoped:                       # set in each repo's .claude/settings.local.json or local MCP scope
-  ponytail: "enabled only in school repos"
+  impeccable: "design skill, agents and hooks in the git-ignored .claude/ of selected web projects"
   dart_mcp: "local scope in the Flutter repo"
   roblox_studio_mcp_and_hooks: "local scope in the Roblox repo"
 
 # Installed but currently disabled in claude-settings.json:
-# claude-mem (data kept), ponytail (global; on in school repos), security-guidance
+# claude-mem (data kept), security-guidance

@@ -50,8 +50,8 @@ Preserved at [`strata/30-dev/ai/`](../../strata/30-dev/ai/):
 
 ### Claude Code CLI
 - Terminal assistant with high-effort planning and subagent dispatch.
-- **Skills**: `one-skill-to-rule-them-all`, `graphify`, `humanizer`, plus the shared `anti-slop-design`, `orca-cli`, `orchestration`, `trello-use`.
-- **Enabled Plugins**: `superpowers`, `frontend-design`, `commit-commands`, `claude-md-management`, `github`, `vercel`, `typescript-lsp`, `pyright-lsp`, `csharp-lsp`, `php-lsp`. `ponytail` is enabled only in school repos; `claude-mem` is disabled.
+- **Skills**: `one-skill-to-rule-them-all` (task-observer; only its name is listed, used only when needed), `graphify`, `humanizer`, plus the shared `anti-slop-design`, `orca-cli`, `orchestration`, `trello-use`.
+- **Enabled Plugins**: `superpowers`, `frontend-design`, `commit-commands`, `claude-md-management`, `github`, `vercel`, `typescript-lsp`, `pyright-lsp`, `csharp-lsp`, `php-lsp`, `ponytail` (off by default; `/ponytail` turns it on). `claude-mem` is disabled.
 - **MCP Servers**: Horizon (all projects), Dart MCP (Flutter repo only), Roblox Studio MCP (Roblox repo only).
 
 ### OpenAI Codex CLI

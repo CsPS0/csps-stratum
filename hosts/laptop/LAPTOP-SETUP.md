@@ -313,7 +313,7 @@ In the Antigravity app: **Settings > Permissions > This Computer > Permission Pr
 
 ## 9. Check
 
-`~/.agents/RULES.md` was copied from the desktop on 2026-11-27; a fresh `claude -p` on the laptop loads both it and `~/.agents/ENV.md`. Still open: the Antigravity app's Permission Preset and Remote Control (GUI), the 2026-12-01 ponytail and task-observer settings in step 5, and the rest of the fresh-session checks below.
+`~/.agents/RULES.md` was copied from the desktop on 2026-11-27; a fresh `claude -p` on the laptop loads both it and `~/.agents/ENV.md`. The ponytail and task-observer settings from step 5 were applied on 2026-12-03 and checked in fresh sessions: ponytail starts off, `/ponytail` turns it on, resuming turns it off again, no task log is written, and task-observer is listed by name only but still loads. Still open: the Antigravity app's Permission Preset and Remote Control (GUI), and the rest of the fresh-session checks below.
 
 - `claude plugin list`, `claude mcp list` (from `~`, from `$REPOS/pala`, from a school repo), `agy mcp list`, `agy plugin list`.
 - Fresh Claude session in any repo: ponytail skills listed but its mode off until `/ponytail`; task-observer listed by name only. In a school repo, `/memory` shows `~/.agents/RULES.md`.

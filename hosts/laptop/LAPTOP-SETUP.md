@@ -90,6 +90,41 @@ for s in anti-slop-design trello-use security-audit; do
 done
 ```
 
+**Claude-only skills** live in `~/.claude/skills`, the same as on the desktop. orca-cli and orchestration come from the desktop (`scp -r` both folders and their `~/.agents/.skill-lock.json` entries).
+
+```sh
+# humanizer: a git clone, so topgrade can pull it
+[ -d ~/.claude/skills/humanizer/.git ] || git clone https://github.com/blader/humanizer ~/.claude/skills/humanizer
+# task-observer: clone the repo once, link its skill folder under the folder name settings.json uses
+[ -d ~/.agents/src/one-skill-to-rule-them-all ] || git clone https://github.com/rebelytics/one-skill-to-rule-them-all ~/.agents/src/one-skill-to-rule-them-all
+[ -L ~/.claude/skills/one-skill-to-rule-them-all ] || ln -s ~/.agents/src/one-skill-to-rule-them-all/skills/task-observer ~/.claude/skills/one-skill-to-rule-them-all
+# graphify: the PyPI package installs the skill
+uv tool install graphifyy && graphify install --platform claude
+# let ~/.agents/skills see them too
+for s in humanizer graphify one-skill-to-rule-them-all; do
+  [ -L ~/.agents/skills/$s ] || ln -s ~/.claude/skills/$s ~/.agents/skills/$s
+done
+```
+
+**topgrade** keeps them current. Add to `~/.config/topgrade.toml`:
+
+```toml
+[misc]
+disable = ["github_cli_skills"]   # gh skill skips these skills but still says "All skills are up to date"
+
+[post_commands]
+"graphify skill" = "uv tool install --quiet --upgrade graphifyy && graphify install --platform claude"
+
+[git]
+repos = [
+  "~/.agents/skills/anti-slop-design",
+  "~/.claude/skills/humanizer",
+  "~/.agents/src/one-skill-to-rule-them-all",
+]
+```
+
+Check with `topgrade --dry-run --only git_repos`.
+
 ## 5. Claude Code
 
 **Plugins** (all user scope):

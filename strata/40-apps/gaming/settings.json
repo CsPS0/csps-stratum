@@ -1,0 +1,205 @@
+{
+  "description": "Low-latency G-Sync settings for the desktop (RTX 3070, 1080p 144 Hz G-Sync monitor). Applied by Set-GameSettings.ps1. Path tokens: {APPDATA}, {LOCALAPPDATA}, {DOCUMENTS}, {STEAM} (Steam folder), {BF1} (Battlefield 1 install folder), {OBS_PROFILE} and {OBS_SCENES} (active OBS profile folder and scene collection file).",
+  "targets": [
+    {
+      "name": "obs-global",
+      "title": "OBS Studio: global settings",
+      "process": ["obs64"],
+      "format": "ini",
+      "paths": ["{APPDATA}\\obs-studio\\global.ini"],
+      "settings": [
+        { "section": "General", "key": "ProcessPriority", "value": "AboveNormal" }
+      ]
+    },
+    {
+      "name": "obs-profile",
+      "title": "OBS Studio: recording profile",
+      "process": ["obs64"],
+      "format": "ini",
+      "paths": ["{OBS_PROFILE}\\basic.ini"],
+      "settings": [
+        { "section": "General", "key": "OpenStatsOnStartup", "value": "false" },
+        { "section": "Output", "key": "Mode", "value": "Advanced" },
+        { "section": "AdvOut", "key": "RecEncoder", "value": "obs_nvenc_h264_tex" },
+        { "section": "AdvOut", "key": "RecFormat2", "value": "hybrid_mp4" },
+        { "section": "AdvOut", "key": "RecFilePath", "value": "D:/Videos" },
+        { "section": "AdvOut", "key": "RecTracks", "value": "1" },
+        { "section": "AdvOut", "key": "Track1Name", "value": "Full Mix" },
+        { "section": "AdvOut", "key": "Track1Bitrate", "value": "320" },
+        { "section": "AdvOut", "key": "RecRB", "value": "true" },
+        { "section": "AdvOut", "key": "RecRBTime", "value": "60" },
+        { "section": "AdvOut", "key": "RecRBSize", "value": "2048" },
+        { "section": "Video", "key": "BaseCX", "value": "1920" },
+        { "section": "Video", "key": "BaseCY", "value": "1080" },
+        { "section": "Video", "key": "OutputCX", "value": "1920" },
+        { "section": "Video", "key": "OutputCY", "value": "1080" },
+        { "section": "Video", "key": "FPSType", "value": "0" },
+        { "section": "Video", "key": "FPSCommon", "value": "60" },
+        { "section": "Audio", "key": "SampleRate", "value": "48000" },
+        { "section": "Hotkeys", "key": "OBSBasic.StartRecording", "value": "{\"bindings\":[{\"control\":true,\"key\":\"OBS_KEY_F9\"}]}" },
+        { "section": "Hotkeys", "key": "OBSBasic.StopRecording", "value": "{\"bindings\":[{\"control\":true,\"key\":\"OBS_KEY_F10\"}]}" },
+        { "section": "Hotkeys", "key": "OBSBasic.SaveReplayBuffer", "value": "{\"bindings\":[{\"control\":true,\"key\":\"OBS_KEY_F11\"}]}" }
+      ]
+    },
+    {
+      "name": "obs-encoder",
+      "title": "OBS Studio: NVENC recording encoder",
+      "process": ["obs64"],
+      "format": "json",
+      "paths": ["{OBS_PROFILE}\\recordEncoder.json"],
+      "settings": [
+        { "key": "rate_control", "value": "CQP" },
+        { "key": "cqp", "value": 18 },
+        { "key": "keyint_sec", "value": 2 },
+        { "key": "preset", "value": "p6" },
+        { "key": "tune", "value": "hq" },
+        { "key": "multipass", "value": "qres" },
+        { "key": "lookahead", "value": false }
+      ]
+    },
+    {
+      "name": "obs-bf1-capture",
+      "title": "OBS Studio: BF1 game capture source",
+      "process": ["obs64"],
+      "format": "obs-source",
+      "source": "BF1 video",
+      "paths": ["{OBS_SCENES}"],
+      "settings": [
+        { "key": "limit_framerate", "value": true }
+      ]
+    },
+    {
+      "name": "bf1-usercfg",
+      "title": "Battlefield 1: user.cfg (141 fps cap, low latency)",
+      "process": ["bf1"],
+      "format": "file",
+      "source": "bf1-user.cfg",
+      "paths": ["{BF1}\\user.cfg"]
+    },
+    {
+      "name": "bf1-profile",
+      "title": "Battlefield 1: video settings",
+      "process": ["bf1"],
+      "format": "space",
+      "paths": [
+        "{DOCUMENTS}\\Battlefield 1\\settings\\PROFSAVE_profile",
+        "{DOCUMENTS}\\Battlefield 1\\settings\\PROFSAVE_backup_profile"
+      ],
+      "settings": [
+        { "key": "GstRender.FullscreenEnabled", "value": "1" },
+        { "key": "GstRender.FullscreenRefreshRate", "value": "144.000000" },
+        { "key": "GstRender.ResolutionHertz", "value": "144.000000" },
+        { "key": "GstRender.VSyncEnabled", "value": "0" },
+        { "key": "GstRender.Dx12Enabled", "value": "0" },
+        { "key": "GstRender.MeshQuality", "value": "1" },
+        { "key": "GstRender.ShadowQuality", "value": "1" },
+        { "key": "GstRender.MotionBlurEnabled", "value": "0" },
+        { "key": "GstRender.WeaponDOF", "value": "0" },
+        { "key": "GstRender.ChromaticAberration", "value": "0" },
+        { "key": "GstRender.FilmGrain", "value": "0" },
+        { "key": "GstRender.LensDistortion", "value": "0" }
+      ]
+    },
+    {
+      "name": "bf6-profile",
+      "title": "Battlefield 6: video settings",
+      "process": ["bf6"],
+      "format": "space",
+      "paths": ["{DOCUMENTS}\\Battlefield 6\\settings\\steam\\PROFSAVEbf6mp_profile"],
+      "settings": [
+        { "key": "GstRender.NvidiaLowLatency", "value": "2" },
+        { "key": "GstRender.VSyncMode", "value": "0" },
+        { "key": "GstRender.FrameRateLimiterEnable", "value": "0" },
+        { "key": "GstRender.FutureFrameRendering", "value": "0" },
+        { "key": "GstRender.FullscreenRefreshRate", "value": "144.000000" },
+        { "key": "GstRender.ResolutionHertz", "value": "144.000000" },
+        { "key": "GstRender.LensDistortion", "value": "0" },
+        { "key": "GstRender.ChromaticAberration", "value": "0" },
+        { "key": "GstRender.FilmGrain", "value": "0" },
+        { "key": "GstRender.Vignette", "value": "0" },
+        { "key": "GstRender.MotionBlurWorld", "value": "0.000000" },
+        { "key": "GstRender.MotionBlurWeapon", "value": "0.000000" }
+      ]
+    },
+    {
+      "name": "bodycam",
+      "title": "Bodycam (no Reflex, so the game caps itself)",
+      "process": ["Bodycam-Win64-Shipping", "Bodycam"],
+      "format": "ini",
+      "paths": ["{LOCALAPPDATA}\\Bodycam\\Saved\\Config\\Windows\\GameUserSettings.ini"],
+      "settings": [
+        { "section": "/Script/Bodycam.CustomGameUserSettings", "key": "FrameRateLimit", "value": "141.000000" },
+        { "section": "/Script/Bodycam.CustomGameUserSettings", "key": "bUseVSync", "value": "False" }
+      ]
+    },
+    {
+      "name": "the-finals",
+      "title": "THE FINALS",
+      "process": ["Discovery"],
+      "format": "ini",
+      "paths": ["{LOCALAPPDATA}\\Discovery\\Saved\\Config\\WindowsClient\\GameUserSettings.ini"],
+      "settings": [
+        { "section": "/Script/EmbarkUserSettings.EmbarkGameUserSettings", "key": "NvReflexMode", "value": "Enabled" },
+        { "section": "/Script/EmbarkUserSettings.EmbarkGameUserSettings", "key": "DLSSMode", "value": "Quality" },
+        { "section": "/Script/EmbarkUserSettings.EmbarkGameUserSettings", "key": "MotionBlurMode", "value": "Off" },
+        { "section": "/Script/EmbarkUserSettings.EmbarkGameUserSettings", "key": "bUseVSync", "value": "False" },
+        { "section": "/Script/EmbarkUserSettings.EmbarkGameUserSettings", "key": "FrameRateLimit", "value": "0.000000" }
+      ]
+    },
+    {
+      "name": "fortnite",
+      "title": "Fortnite (Heroic)",
+      "process": ["FortniteClient-Win64-Shipping"],
+      "format": "ini",
+      "paths": ["{LOCALAPPDATA}\\FortniteGame\\Saved\\Config\\WindowsClient\\GameUserSettings.ini"],
+      "settings": [
+        { "section": "/Script/FortniteGame.FortGameUserSettings", "key": "LowInputLatencyModeIsEnabled", "value": "True" },
+        { "section": "/Script/FortniteGame.FortGameUserSettings", "key": "bUseVSync", "value": "False" },
+        { "section": "/Script/FortniteGame.FortGameUserSettings", "key": "FrameRateLimit", "value": "0.000000" },
+        { "section": "/Script/FortniteGame.FortGameUserSettings", "key": "bMotionBlur", "value": "False" },
+        { "section": "D3DRHIPreference", "key": "PreferredFeatureLevel", "value": "es31" }
+      ]
+    },
+    {
+      "name": "r6-siege",
+      "title": "Rainbow Six Siege",
+      "process": ["RainbowSix", "RainbowSix_BE", "RainbowSix_EAC"],
+      "format": "ini",
+      "paths": ["{DOCUMENTS}\\My Games\\Rainbow Six - Siege\\*\\GameSettings.ini"],
+      "settings": [
+        { "section": "DISPLAY", "key": "FPSLimit", "value": "0" },
+        { "section": "DISPLAY", "key": "NVReflex", "value": "1" },
+        { "section": "DISPLAY_SETTINGS", "key": "RefreshRate", "value": "144.000000" },
+        { "section": "DISPLAY_SETTINGS", "key": "WindowMode", "value": "0" },
+        { "section": "DISPLAY_SETTINGS", "key": "VSync", "value": "0" }
+      ]
+    },
+    {
+      "name": "cs2",
+      "title": "Counter-Strike 2",
+      "process": ["cs2"],
+      "format": "kv",
+      "paths": ["{STEAM}\\userdata\\*\\730\\local\\cfg\\cs2_video.txt"],
+      "settings": [
+        { "key": "setting.fullscreen", "value": "1" },
+        { "key": "setting.refreshrate_numerator", "value": "144" },
+        { "key": "setting.refreshrate_denominator", "value": "1" },
+        { "key": "setting.mat_vsync", "value": "0" },
+        { "key": "setting.r_low_latency", "value": "1" }
+      ]
+    },
+    {
+      "name": "horizon",
+      "title": "Minecraft (Horizon)",
+      "process": ["horizon-client"],
+      "format": "colon",
+      "paths": ["{APPDATA}\\horizon\\options.txt"],
+      "settings": [
+        { "key": "maxFps", "value": "140" },
+        { "key": "enableVsync", "value": "false" },
+        { "key": "fullscreen", "value": "true" },
+        { "key": "simulationDistance", "value": "12" }
+      ]
+    }
+  ]
+}

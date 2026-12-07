@@ -76,13 +76,27 @@ Only the listed keys change. Text formats keep the rest of each file, its encodi
 | `cs2` | `Steam\userdata\*\730\local\cfg\cs2_video.txt` | Valve KeyValues |
 | `horizon` | `%APPDATA%\horizon\options.txt` | `key:value` |
 
+### Rule for every game
+
+**Cap just below 144 fps, G-Sync on, V-Sync On in the NVIDIA Control Panel and off in the game.** Use Reflex where the game has it (it caps itself); otherwise use the game's own cap at 140-141. Never run uncapped: with V-Sync on it triples the input lag, and with V-Sync off it tears without being any quicker.
+
+Measured on this PC with PresentMon (click-to-photon latency, 2026-12-08), in Minecraft (Horizon), because EA AntiCheat blocks PresentMon while BF1 runs:
+
+| Setup | fps | Click to screen, average | Worst 5% |
+|---|---|---|---|
+| **Cap 140, NVIDIA V-Sync on (chosen)** | 140 | **10.4 ms** | 13.8 ms |
+| Uncapped, NVIDIA V-Sync on | 143 | 32.1 ms | 34.4 ms |
+| Uncapped, V-Sync off (tearing) | 247 | 12.0 ms | 15.9 ms |
+
+Uncapped with V-Sync off was no faster because the GPU then runs at 100% and frames queue up; the cap keeps that queue empty. To repeat the test, use PresentMon's console build from an elevated prompt (`sudo`) and click about once a second for 30 s per setup.
+
 ### Why these values
 
-- **G-Sync + V-Sync + a cap below 144.** G-Sync only works while the frame rate stays under the refresh rate. V-Sync On (in the NVIDIA Control Panel, off in games) only catches the rare frame that goes over, and a cap at 141 keeps frames from piling up in V-Sync's queue, which is where its input lag comes from. Uncapped at 200 fps the monitor still shows 144, but with tearing or added lag.
+- **G-Sync + V-Sync + a cap below 144.** G-Sync only works while the frame rate stays under the refresh rate. V-Sync On (in the NVIDIA Control Panel, off in games) only catches the rare frame that goes over, and a cap at 141 keeps frames from piling up in V-Sync's queue, which is where its input lag comes from (see the table above).
 - **Games with NVIDIA Reflex** (THE FINALS, Fortnite, R6, CS2, BF6) have their in-game cap off: Reflex with G-Sync and V-Sync caps itself at about 138 fps with lower lag than any other limiter.
 - **Games without Reflex** cap themselves: BF1 at 141 (`GameTime.MaxVariableFps`), Bodycam at 141, Minecraft (Horizon) at 140.
 - **Battlefield 1:** DX11, no triple buffering, render-ahead 1, motion blur and lens effects off. Mesh and shadows on Medium for steadier frame times in big fights. BF1's limiter is average-based, so frame times wobble a little; NVIDIA's limiter was tested instead and did worse, so the game's cap stays.
-- **OBS:** advanced output, NVENC H.264, CQP 18, preset P6, Hybrid MP4, 1080p60, one audio track (no mic). A 30 s replay buffer (`Ctrl+F11` saves a clip), `Ctrl+F9` / `Ctrl+F10` start and stop recording. "Limit capture framerate" on the BF1 game capture and Above Normal process priority keep OBS from fighting the game for the GPU. CQP 18 is about 41 GB per hour of recording.
+- **OBS:** advanced output, NVENC H.264, CQP 18, preset P6, Hybrid MP4, 1080p60, one audio track (no mic). A 60 s replay buffer (up to 2 GB of RAM; `Ctrl+F11` saves a clip), `Ctrl+F9` / `Ctrl+F10` start and stop recording. "Limit capture framerate" on the BF1 game capture and Above Normal process priority keep OBS from fighting the game for the GPU. CQP 18 is about 41 GB per hour of recording.
 
 Test result (BF1 at 141 fps with OBS recording): 0.0-0.2% encoding and rendering lag, clean 60 fps files, GPU time about 2.7 ms of the 7.1 ms frame budget.
 

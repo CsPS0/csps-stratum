@@ -27,8 +27,8 @@
         { "section": "AdvOut", "key": "Track1Name", "value": "Full Mix" },
         { "section": "AdvOut", "key": "Track1Bitrate", "value": "320" },
         { "section": "AdvOut", "key": "RecRB", "value": "true" },
-        { "section": "AdvOut", "key": "RecRBTime", "value": "30" },
-        { "section": "AdvOut", "key": "RecRBSize", "value": "1024" },
+        { "section": "AdvOut", "key": "RecRBTime", "value": "60" },
+        { "section": "AdvOut", "key": "RecRBSize", "value": "2048" },
         { "section": "Video", "key": "BaseCX", "value": "1920" },
         { "section": "Video", "key": "BaseCY", "value": "1080" },
         { "section": "Video", "key": "OutputCX", "value": "1920" },
@@ -191,7 +191,7 @@
     {
       "name": "horizon",
       "title": "Minecraft (Horizon)",
-      "process": ["horizon"],
+      "process": ["horizon-client"],
       "format": "colon",
       "paths": ["{APPDATA}\\horizon\\options.txt"],
       "settings": [

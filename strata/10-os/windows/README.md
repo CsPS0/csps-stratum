@@ -6,6 +6,10 @@ Package manager manifests and system-wide maintenance automation for Windows 11.
 - `winget.json`: Declarative Microsoft WinGet package definitions.
 - `scoop.json`: Declarative Scoop apps, buckets (`main`), and configurations.
 - `topgrade.toml`: Cross-ecosystem package upgrade orchestrator (updates Scoop, WinGet, Git repos, Cargo, npm, rustup, PowerShell modules in a single step).
+  - Agent skills: the `skills` step updates only skills in `~/.agents/.skill-lock.json`, and `claude_code_plugins` updates Claude Code plugins.
+  - Skills that are git clones (anti-slop-design, humanizer, task-observer) are listed under `[git] repos`, and a post command upgrades graphify and reinstalls its skill.
+  - The `github_cli_skills` step is turned off, because it skips every skill here and still reports "up to date".
+  - `%APPDATA%\topgrade.toml` is a copy of this file, so copy it again after editing.
 
 ## Debloat (one-time cleanup)
 

@@ -45,6 +45,7 @@ Game clients, libraries, multi-store launchers, and specialized hardware tuning 
 - [`tools.yaml`](tools.yaml): Hardware monitoring, engine tools, and peripheral tuning.
 - [`settings.json`](settings.json): Low-latency game settings and the OBS recording setup, per settings file.
 - [`bf1-user.cfg`](bf1-user.cfg): Battlefield 1 `user.cfg` (141 fps cap, no triple buffering, render-ahead 1).
+- [`bf6-user.cfg`](bf6-user.cfg): Battlefield 6 `user.cfg` (no depth of field or motion blur, FPS counter).
 - [`Set-GameSettings.ps1`](Set-GameSettings.ps1): Applies `settings.json` to this PC.
 
 ---
@@ -71,6 +72,7 @@ Only the listed keys change. Text formats keep the rest of each file, its encodi
 | `obs-encoder` | profile `recordEncoder.json` | JSON |
 | `obs-bf1-capture` | scene collection JSON, source "BF1 video" | OBS source settings |
 | `bf1-usercfg` | `<BF1 install>\user.cfg` | whole file |
+| `bf6-usercfg` | `<Steam library>\steamapps\common\Battlefield 6\user.cfg` | whole file |
 | `bf1-profile`, `bf6-profile` | `Documents\Battlefield *\settings\PROFSAVE_*` | `key value` |
 | `bodycam`, `the-finals`, `fortnite`, `r6-siege` | `GameUserSettings.ini` / `GameSettings.ini` | INI |
 | `cs2` | `Steam\userdata\*\730\local\cfg\cs2_video.txt` | Valve KeyValues |
@@ -78,7 +80,7 @@ Only the listed keys change. Text formats keep the rest of each file, its encodi
 
 ### Rule for every game
 
-**Cap just below 144 fps, G-Sync on, V-Sync On in the NVIDIA Control Panel and off in the game.** Use Reflex where the game has it (it caps itself); otherwise use the game's own cap at 140-141. Never run uncapped: with V-Sync on it triples the input lag, and with V-Sync off it tears without being any quicker.
+**Cap just below 144 fps, G-Sync on, V-Sync On in the NVIDIA Control Panel and off in the game.** Use Reflex where the game has it (it caps itself); otherwise use the game's own cap at 140-141. **Exception: a game the CPU can't hold near 140 (BF6 on the Ryzen 5 5600X) gets a lower in-game cap that the CPU can hold in big fights**, because a CPU pinned at 100% gives uneven frame times and stutter. Never run uncapped: with V-Sync on it triples the input lag, and with V-Sync off it tears without being any quicker.
 
 Measured on this PC with PresentMon (click-to-photon latency, 2026-12-08), in Minecraft (Horizon), because EA AntiCheat blocks PresentMon while BF1 runs:
 
@@ -93,7 +95,8 @@ Uncapped with V-Sync off was no faster because the GPU then runs at 100% and fra
 ### Why these values
 
 - **G-Sync + V-Sync + a cap below 144.** G-Sync only works while the frame rate stays under the refresh rate. V-Sync On (in the NVIDIA Control Panel, off in games) only catches the rare frame that goes over, and a cap at 141 keeps frames from piling up in V-Sync's queue, which is where its input lag comes from (see the table above).
-- **Games with NVIDIA Reflex** (THE FINALS, Fortnite, R6, CS2, BF6) have their in-game cap off: Reflex with G-Sync and V-Sync caps itself at about 138 fps with lower lag than any other limiter.
+- **Games with NVIDIA Reflex** (THE FINALS, Fortnite, R6, CS2) have their in-game cap off: Reflex with G-Sync and V-Sync caps itself at about 138 fps with lower lag than any other limiter.
+- **Battlefield 6** is CPU-bound on this PC. On 2026-12-10, in a match on Low settings, all 12 CPU threads sat at 100% while the RTX 3070 ran at about 60% with 5 GB of VRAM used. Reflex's own 138 cap doesn't help when the CPU can't reach it, so BF6 uses its in-game limiter at **100 fps** with Reflex **On + Boost**, Future Frame Rendering off (it raises fps but adds a frame of lag) and frame generation off. Shadows, ambient occlusion, reflections, volumetrics and weapon depth of field are on their lowest settings: they cost CPU draw calls and add visual noise in fights. The game's menu can't turn shadows off completely, and `user.cfg` doesn't force it either, because nobody has confirmed that the current BF6 build still reads those commands or that EA's anti-cheat accepts them. `user.cfg` only repeats depth of field off, motion blur off and the FPS counter; if a patch stops BF6 reading it, the menu settings above still apply. The **Simple** performance overlay is on (`PerformanceOverlayEnum 1`, inferred from the menu: it changed from 0 to 1 when the overlay was switched on): if it holds 100 in full 64-player fights with CPU time to spare, raise the cap in steps of 10; if it drops below 100, lower it. Also keep RAM free while playing (16 GB is BF6's minimum): close Discord, Steam's browser windows and the Claude app, and don't run video renders or scans at the same time.
 - **Games without Reflex** cap themselves: BF1 at 141 (`GameTime.MaxVariableFps`), Bodycam at 141, Minecraft (Horizon) at 140.
 - **Battlefield 1:** DX11, no triple buffering, render-ahead 1, motion blur and lens effects off. Mesh and shadows on Medium for steadier frame times in big fights. BF1's limiter is average-based, so frame times wobble a little; NVIDIA's limiter was tested instead and did worse, so the game's cap stays.
 - **OBS:** advanced output, NVENC H.264, CQP 18, preset P6, Hybrid MP4, 1080p60, one audio track (no mic). A 60 s replay buffer (up to 2 GB of RAM; `Ctrl+F11` saves a clip), `Ctrl+F9` / `Ctrl+F10` start and stop recording. "Limit capture framerate" on the BF1 game capture and Above Normal process priority keep OBS from fighting the game for the GPU. CQP 18 is about 41 GB per hour of recording.

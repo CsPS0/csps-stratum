@@ -1,5 +1,5 @@
 {
-  "description": "Low-latency G-Sync settings for the desktop (RTX 3070, 1080p 144 Hz G-Sync monitor). Applied by Set-GameSettings.ps1. Path tokens: {APPDATA}, {LOCALAPPDATA}, {DOCUMENTS}, {STEAM} (Steam folder), {BF1} (Battlefield 1 install folder), {OBS_PROFILE} and {OBS_SCENES} (active OBS profile folder and scene collection file).",
+  "description": "Low-latency G-Sync settings for the desktop (RTX 3070, 1080p 144 Hz G-Sync monitor). Applied by Set-GameSettings.ps1. Path tokens: {APPDATA}, {LOCALAPPDATA}, {DOCUMENTS}, {STEAM} (Steam folder), {BF1} (Battlefield 1 install folder), {BF6} (Battlefield 6 install folder, found in the Steam libraries), {OBS_PROFILE} and {OBS_SCENES} (active OBS profile folder and scene collection file).",
   "targets": [
     {
       "name": "obs-global",
@@ -101,16 +101,36 @@
       ]
     },
     {
+      "name": "bf6-usercfg",
+      "title": "Battlefield 6: user.cfg (no depth of field or motion blur, FPS counter)",
+      "process": ["bf6"],
+      "format": "file",
+      "source": "bf6-user.cfg",
+      "paths": ["{BF6}\\user.cfg"]
+    },
+    {
       "name": "bf6-profile",
-      "title": "Battlefield 6: video settings",
+      "title": "Battlefield 6: video settings (CPU-bound, so capped at 100)",
       "process": ["bf6"],
       "format": "space",
       "paths": ["{DOCUMENTS}\\Battlefield 6\\settings\\steam\\PROFSAVEbf6mp_profile"],
       "settings": [
         { "key": "GstRender.NvidiaLowLatency", "value": "2" },
         { "key": "GstRender.VSyncMode", "value": "0" },
-        { "key": "GstRender.FrameRateLimiterEnable", "value": "0" },
+        { "key": "GstRender.FrameRateLimiterEnable", "value": "1" },
+        { "key": "GstRender.FrameRateLimit", "value": "100.000000" },
         { "key": "GstRender.FutureFrameRendering", "value": "0" },
+        { "key": "GstRender.NVIDIAFrameGenerationEnabled", "value": "0" },
+        { "key": "GstRender.PerformanceOverlayEnum", "value": "1" },
+        { "key": "GstRender.ShadowQuality", "value": "0" },
+        { "key": "GstRender.SunShadowQuality", "value": "0" },
+        { "key": "GstRender.LocalLightShadowQuality", "value": "0" },
+        { "key": "GstRender.ShadowFiltering", "value": "0" },
+        { "key": "GstRender.TransparentShadows", "value": "0" },
+        { "key": "GstRender.WeaponDOF", "value": "0" },
+        { "key": "GstRender.AmbientOcclusion", "value": "0" },
+        { "key": "GstRender.ScreenSpaceReflections", "value": "0" },
+        { "key": "GstRender.VolumetricQuality", "value": "0" },
         { "key": "GstRender.FullscreenRefreshRate", "value": "144.000000" },
         { "key": "GstRender.ResolutionHertz", "value": "144.000000" },
         { "key": "GstRender.LensDistortion", "value": "0" },

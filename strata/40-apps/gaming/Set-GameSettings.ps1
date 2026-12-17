@@ -9,8 +9,8 @@
     indented UTF-8, which OBS reads the same. A timestamped .bak copy is written next to each
     file before it changes. A target is skipped while its game (or OBS) is running, because
     games write their settings back on exit. Files that do not exist yet (game not installed
-    or never started) are reported and skipped, except a whole-file target such as BF1's
-    user.cfg, which is created when its folder exists.
+    or never started) are reported and skipped, except a whole-file target such as BF1's or
+    BF6's user.cfg, which is created when its folder exists.
     Supports -WhatIf, which shows every key that would change.
 
 .PARAMETER Only
@@ -56,6 +56,15 @@ $bf1 = foreach ($k in 'HKLM:\SOFTWARE\EA Games\Battlefield 1', 'HKLM:\SOFTWARE\W
     if ($d) { $d.TrimEnd('\'); break }
 }
 $steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
+$bf6 = if ($steam) {
+    # Battlefield 6 is a Steam game: look for it in every Steam library folder
+    $vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
+    if (Test-Path -LiteralPath $vdf) {
+        Select-String -LiteralPath $vdf -Pattern '"path"\s+"(.+)"' |
+            ForEach-Object { Join-Path ($_.Matches[0].Groups[1].Value -replace '\\\\', '\') 'steamapps\common\Battlefield 6' } |
+            Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    }
+}
 
 $tokens = @{
     APPDATA      = $env:APPDATA
@@ -63,6 +72,7 @@ $tokens = @{
     DOCUMENTS    = [Environment]::GetFolderPath('MyDocuments')
     STEAM        = if ($steam) { $steam -replace '/', '\' }
     BF1          = $bf1
+    BF6          = $bf6
     OBS_PROFILE  = if ($profileDir) { Join-Path $obs "basic\profiles\$profileDir" }
     OBS_SCENES   = if ($sceneFile) { Join-Path $obs "basic\scenes\$sceneFile" }
 }

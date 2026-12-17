@@ -113,7 +113,7 @@ static const wchar_t* CLASS_NAME = L"CspsMenuBar";
 static const wchar_t* LINE_CLASS = L"CspsMenuBarLine";
 static const UINT WM_RESTORE_BAR = WM_APP + 1, WM_REBUILD = WM_APP + 2, WM_APPBAR = WM_APP + 3, WM_OPEN_MENU = WM_APP + 4, WM_MEDIA = WM_APP + 5, WM_DESKTOPS = WM_APP + 6, WM_VIZ = WM_APP + 7;
 static const ULONG_PTR COPY_MENU = 0x4D454E55; // WM_COPYDATA tag for "--menu <section>"
-static const UINT_PTR RAISE_TIMER = 1, MAXED_TIMER = 2, ORDER_TIMER = 3;
+static const UINT_PTR RAISE_TIMER = 1, MAXED_TIMER = 2, ORDER_TIMER = 3, RESERVE_TIMER = 4;
 
 static int S(const Strip& s, int v) { return MulDiv(v, (int)s.dpi, 96); }
 
@@ -1239,7 +1239,7 @@ static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         return 0;
     case WM_DPICHANGED: if (s) { s->dpi = HIWORD(wp); MakeFonts(*s); Layout(*s); } return 0;
     case WM_DISPLAYCHANGE: PostMessageW(h, WM_REBUILD, 0, 0); return 0;
-    case WM_REBUILD: CreateStrips(); return 0;
+    case WM_REBUILD: CreateStrips(); if (!g_strips.empty()) SetTimer(g_strips[0].hwnd, RESERVE_TIMER, 3000, nullptr); return 0;
     case WM_TIMER:
         if (wp == RAISE_TIMER) { KillTimer(h, RAISE_TIMER); UpdateBarPresence(); EnumWindows(RaiseNarrowBar, 0); LayoutAll(); }
         else if (wp == MAXED_TIMER)
@@ -1248,7 +1248,25 @@ static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
             if (UpdateBarPresence()) LayoutAll();
             UpdateHidden(false); UpdateMaximized(); FixBarOrder();
         }
-        else if (wp == ORDER_TIMER) { if (UpdateBarPresence()) LayoutAll(); FixBarOrder(); }        return 0;
+        else if (wp == ORDER_TIMER) { if (UpdateBarPresence()) LayoutAll(); FixBarOrder(); }
+        else if (wp == RESERVE_TIMER)
+        {
+            // A display mode switch (an old game going full-screen) can leave a YASB bar showing
+            // without its reserved space, so maximised windows slide under it. Reload YASB once.
+            // Not while a full-screen app is up: the new bars would show over it. Its exit is a
+            // display change too, which checks again.
+            KillTimer(h, RESERVE_TIMER);
+            UpdateBarPresence();
+            bool fullscreen = false, lost = false;
+            for (auto& st : g_strips)
+            {
+                MONITORINFO mi = { sizeof(mi) };
+                fullscreen |= st.hidden;
+                lost |= !st.noBar && GetMonitorInfoW(st.mon, &mi) && mi.rcWork.top == mi.rcMonitor.top;
+            }
+            if (lost && !fullscreen) ShellExecuteW(nullptr, L"open", L"yasbc.exe", L"reload", nullptr, SW_HIDE);
+        }
+        return 0;
     // Each strip is registered as an app bar (without reserving space) only to hear what YASB hears:
     // when a full-screen app opens or closes, YASB re-tops its bars, so check the stacking after it
     case WM_APPBAR:

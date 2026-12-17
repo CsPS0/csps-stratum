@@ -156,6 +156,10 @@ off for now (`[bar]` in `menubar.ini`); what follows describes them when they're
   on empty workspaces while it was tried here), Windows minimises the YASB bars and this menu bar.
   `menubar.exe` listens for minimise events on those windows and restores them straight away.
   Without it the bars stay minimised until YASB restarts.
+- **Space guard:** a display mode switch (Red Alert 3's full-screen did it on 2026-12-16) can leave
+  a YASB bar showing without its reserved space, so maximised windows slide under it. 3 s after
+  each display change, if a screen with a YASB bar has no space reserved at the top and no
+  full-screen app is up, `menubar.exe` runs `yasbc reload` once.
 
 ## Next calendar event
 

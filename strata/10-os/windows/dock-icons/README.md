@@ -97,8 +97,15 @@ after that it reports the theme as already registered.
 
 ### After an app update turns an icon colourful again
 
-Updaters (GitHub Desktop's, for example) re-create the pinned shortcut as `<App> (2).lnk` with the
-app's own icon and move the program to a new `app-<version>` folder. On the desktop,
+Updaters (GitHub Desktop, Figma, Element) point the pinned shortcut back at the program's own icon,
+and a new Rider version gets a new pin with it. `exe-icons.map` therefore also lists the file those
+pins start (`GitHubDesktop\GitHubDesktop.exe`, not only `app-*\`), so the icon the pin falls back to
+is the monochrome one and nothing has to be re-run. Paths use `*` for version folders. After
+changing the map, run `Build-ExeIconTheme.ps1`, then bump `SettingsChangeTime` of the
+`icon-resource-redirect` mod (elevated) or restart Explorer.
+
+If an app that isn't in the map turns colourful, add the file its pin starts to the map. To set all
+pins back in one go, on the desktop
 `D:\Tools\Scripts\refresh-grey-icons.bat` does the whole fix: `Set-DockIcons.ps1 -IncludeStartMenu`,
 `Build-ExeIconTheme.ps1 -Register`, an Explorer restart (the taskbar caches pinned icons), then it
 starts YASB and the menu bar again if the restart stopped them. Run it from Explorer or your own

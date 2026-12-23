@@ -2,13 +2,19 @@
 # Build-ExeIconTheme.ps1 turns each line into a resource-only DLL holding that icon under the
 # program's own main icon ID, plus a theme.ini for Windhawk's icon-resource-redirect mod.
 # A .ico line redirects a loose icon file some apps (Electron, WinUI) set as their window icon.
+# Updaters reset a pin to its program's own icon, so list the file the pin starts too, not only app-*\.
 # %ProgramW6432% instead of %ProgramFiles%: it means "C:\Program Files" in 32-bit processes too.
 %LOCALAPPDATA%\Programs\antigravity\Antigravity.exe|antigravity
 %ProgramW6432%\BraveSoftware\Brave-Browser\Application\brave.exe|brave
 %LOCALAPPDATA%\Discord\app-*\Discord.exe|discord
+%LOCALAPPDATA%\Discord\Discord.exe|discord
 %LOCALAPPDATA%\element-desktop\Element.exe|logo-element
 %LOCALAPPDATA%\element-desktop\app-*\Element.exe|logo-element
+%LOCALAPPDATA%\Figma\Figma.exe|logo-figma
+%LOCALAPPDATA%\Figma\app-*\Figma.exe|logo-figma
+%LOCALAPPDATA%\GitHubDesktop\GitHubDesktop.exe|github-desktop
 %LOCALAPPDATA%\GitHubDesktop\app-*\GitHubDesktop.exe|github-desktop
+%ProgramW6432%\JetBrains\JetBrains Rider *\bin\rider64.exe|jetbrains-rider
 %ProgramW6432%\Heroic\Heroic.exe|heroic
 %LOCALAPPDATA%\Programs\Horizon Launcher\horizon-launcher.exe|logo-horizon
 %ProgramW6432%\LocalSend\localsend_app.exe|localsend

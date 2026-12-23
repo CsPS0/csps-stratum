@@ -29,6 +29,13 @@ the way "Taskbar Icon Separators" does.
   order the separators were added (add them from the taskbar's right-click menu first). The list
   groups the dock as general use | chat and media | development | gaming | customizing and system,
   with the last separator between pinned and running apps.
+- **After adding or removing a dock entry, fix the separator positions too.** "Taskbar Icon Separators"
+  saves its own zero-based position per separator and moves them there at every Explorer start, which
+  pushes an app past a divider if the list has shifted. Edit the numbers in
+  `C:\ProgramData\Windhawk\Engine\ModsWritable\mod-storage\taskbar-icon-separators\separator-state-v1.txt`
+  to match the `separator` entries in `dock` (now 5, 9, 23, 31, 39), then restart Explorer. If an app
+  is already on the wrong side of a divider, use **Apply again** after the restart: moving a separator
+  one slot to the right didn't take effect at startup.
 - **Windhawk keeps a mod's saved settings across updates**, so each change of the default list
   renames the setting (`pins` → `apps` in 1.3 → `layout` in 1.4 → `dock` in 1.5) to make the new default
   take effect.

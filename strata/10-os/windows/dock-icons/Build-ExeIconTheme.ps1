@@ -76,6 +76,7 @@ $map = Get-Content -Path (Join-Path $PSScriptRoot 'exe-icons.map') |
 $work = Join-Path ([IO.Path]::GetTempPath()) "exe-icon-theme-$PID"
 $ini = [Collections.Generic.List[string]]::new()
 $ini.Add('[redirections]')
+$groupOf = @{}   # DLL name -> icon group inside it
 
 foreach ($m in $map) {
     $pattern = [Environment]::ExpandEnvironmentVariables($m.Exe)
@@ -101,6 +102,9 @@ foreach ($m in $map) {
 
     # DLL named after the program and icon, so a changed icon gets a new path (Windows caches icons by path)
     $dll = '{0}.{1}.dll' -f $exe.BaseName.ToLower().Replace(' ', '-'), $m.Icon
+    # Same program name but another icon ID (Discord's launcher and app) needs its own DLL
+    if ($groupOf[$dll] -and $groupOf[$dll] -ne $group) { $dll = $dll -replace '\.dll$', "-$group.dll" }
+    $groupOf[$dll] = $group
     $ini.Add("$($m.Exe)=$dll")
     if (-not $PSCmdlet.ShouldProcess("$($exe.Name) [$group]", "Build $dll")) { continue }
 

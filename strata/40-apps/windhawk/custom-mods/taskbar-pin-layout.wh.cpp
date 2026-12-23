@@ -45,9 +45,10 @@ Windows 11 only.
 // ==WindhawkModSettings==
 /*
 - dock:
-  - 'pinned:File Explorer'
   - '%ProgramFiles%\BraveSoftware\Brave-Browser\Application\brave.exe'
+  - 'pinned:File Explorer'
   - '%ProgramFiles%\LibreOffice\program\soffice.exe'
+  - '%ProgramFiles%\obs-studio\bin\64bit\obs64.exe'
   - '%ProgramFiles%\LocalSend\localsend_app.exe'
   - 'separator'
   - '%LOCALAPPDATA%\Discord\Discord.exe'

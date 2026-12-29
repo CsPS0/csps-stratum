@@ -148,10 +148,11 @@ off for now (`[bar]` in `menubar.ini`); what follows describes them when they're
   menu bar via F10). Apps not listed show their name and the Window menu.
 - Right-click the bar for **Edit menus** (opens `menubar.ini`), **Reload menus** and **Quit**.
 - Plain Win32 C++ with no runtime: about 2.5 MB of memory. It follows focus and windows through
-  Windows event hooks. The one exception: once a second it checks that the centre bar is still
-  above the full-width bar. YASB sometimes re-tops the full-width bar without showing it again
-  (closing Antigravity did it), which covered the date, time and event, and Windows sends no
-  event for a stacking change alone. The check costs nothing measurable (0 ms CPU over 10 s).
+  Windows event hooks. The exceptions: once a second it checks its screens (see **Screen guard**
+  below) and that the centre bar is still above the full-width bar. YASB sometimes
+  re-tops the full-width bar without showing it again (closing Antigravity did it), which covered
+  the date, time and event, and Windows sends no event for a stacking change alone. The
+  check costs nothing measurable (0 ms CPU over 10 s).
 - **Bar guard:** if something focuses Windows' desktop window (the Komorebi tiling manager did this
   on empty workspaces while it was tried here), Windows minimises the YASB bars and this menu bar.
   `menubar.exe` listens for minimise events on those windows and restores them straight away.
@@ -160,6 +161,11 @@ off for now (`[bar]` in `menubar.ini`); what follows describes them when they're
   a YASB bar showing without its reserved space, so maximised windows slide under it. 3 s after
   each display change, if a screen with a YASB bar has no space reserved at the top and no
   full-screen app is up, `menubar.exe` runs `yasbc reload` once.
+- **Screen guard:** once a second `menubar.exe` compares its strips with the connected screens and
+  rebuilds them when they differ. On 2026-12-29 it missed a display change (one screen came back
+  after the other) and kept an old screen handle, so its strips disappeared and the centre bar
+  stayed on top of full-screen Fortnite. Bars that YASB creates while a full-screen app is already
+  up (it reloads itself when the screens change) are hidden too, after a flash of about 0.2 s.
 
 ## Next calendar event
 

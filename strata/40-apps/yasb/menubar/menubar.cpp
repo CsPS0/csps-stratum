@@ -82,7 +82,7 @@ static std::wstring g_ini, g_appKey, g_appName;
 static std::vector<Menu> g_menus;
 static bool g_showLogo = true, g_showMenus = true; // menubar.ini [bar] logo = 0 / menus = 0 leave just the app name
 static HINSTANCE g_inst;
-static HWND g_msgWnd; // message-only window the media thread posts to (strips come and go)
+static HWND g_msgWnd; // message-only window for the threads, rebuilds and the once-a-second check (strips come and go)
 
 // Virtual desktops (Explorer keeps the list in the registry); dots show only with 2 or more
 static int g_deskCount = 1, g_deskCurrent = 0;
@@ -457,7 +457,7 @@ static BOOL CALLBACK HideBar(HWND h, LPARAM lp)
     if (IsWindowVisible(h) && !StripOf(h) && IsBarWindow(h) && MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST) == s.mon)
     {
         SetWindowPos(h, nullptr, 0, 0, 0, 0, SWP_HIDEWINDOW | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
-        s.hiddenBars.push_back(h);
+        if (std::find(s.hiddenBars.begin(), s.hiddenBars.end(), h) == s.hiddenBars.end()) s.hiddenBars.push_back(h);
     }
     return TRUE;
 }
@@ -499,6 +499,7 @@ static void UpdateHidden(bool force)
         ScreenScan c = { &s, false };
         EnumWindows(ScanScreen, (LPARAM)&c);
         if (c.fullscreen != s.hidden) { s.hidden = c.fullscreen; SetBarsHidden(s, c.fullscreen); changed = true; }
+        else if (s.hidden) SetBarsHidden(s, true); // bars that turned up since (YASB reloads itself when the screens change)
     }
     if (changed) LayoutAll();
 }
@@ -529,7 +530,7 @@ static void QueueMaximized()
 {
     if (g_maxPending || g_strips.empty()) return;
     g_maxPending = true;
-    SetTimer(g_strips[0].hwnd, MAXED_TIMER, 120, nullptr);
+    SetTimer(g_msgWnd, MAXED_TIMER, 120, nullptr); // not on a strip: a rebuild would drop it and leave g_maxPending set
 }
 
 static void SetTarget(HWND h)
@@ -1166,6 +1167,7 @@ static int HitTest(const Strip& s, int x)
 // ---------- creating one strip per screen ----------
 
 static void CreateStrips();
+static bool StripsStale();
 
 static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
@@ -1238,17 +1240,23 @@ static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         if (wp == SIZE_MINIMIZED) PostMessageW(h, WM_RESTORE_BAR, 0, (LPARAM)h);
         return 0;
     case WM_DPICHANGED: if (s) { s->dpi = HIWORD(wp); MakeFonts(*s); Layout(*s); } return 0;
-    case WM_DISPLAYCHANGE: PostMessageW(h, WM_REBUILD, 0, 0); return 0;
-    case WM_REBUILD: CreateStrips(); if (!g_strips.empty()) SetTimer(g_strips[0].hwnd, RESERVE_TIMER, 3000, nullptr); return 0;
+    // Not to this strip: a rebuild destroys it, and a message still waiting for it would be lost
+    case WM_DISPLAYCHANGE: PostMessageW(g_msgWnd, WM_REBUILD, 0, 0); return 0;
+    case WM_REBUILD: if (StripsStale()) CreateStrips(); if (!g_strips.empty()) SetTimer(g_strips[0].hwnd, RESERVE_TIMER, 3000, nullptr); return 0;
     case WM_TIMER:
-        if (wp == RAISE_TIMER) { KillTimer(h, RAISE_TIMER); UpdateBarPresence(); EnumWindows(RaiseNarrowBar, 0); LayoutAll(); }
+        if (wp == RAISE_TIMER) { KillTimer(h, RAISE_TIMER); UpdateHidden(false); UpdateBarPresence(); EnumWindows(RaiseNarrowBar, 0); LayoutAll(); }
         else if (wp == MAXED_TIMER)
         {
             KillTimer(h, MAXED_TIMER); g_maxPending = false;
             if (UpdateBarPresence()) LayoutAll();
             UpdateHidden(false); UpdateMaximized(); FixBarOrder();
         }
-        else if (wp == ORDER_TIMER) { if (UpdateBarPresence()) LayoutAll(); FixBarOrder(); }
+        else if (wp == ORDER_TIMER)
+        {
+            if (StripsStale()) { PostMessageW(h, WM_REBUILD, 0, 0); return 0; }
+            if (UpdateBarPresence()) LayoutAll();
+            FixBarOrder();
+        }
         else if (wp == RESERVE_TIMER)
         {
             // A display mode switch (an old game going full-screen) can leave a YASB bar showing
@@ -1277,20 +1285,32 @@ static LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
     return DefWindowProcW(h, msg, wp, lp);
 }
 
-static BOOL CALLBACK AddMonitor(HMONITOR mon, HDC, LPRECT, LPARAM)
+static BOOL CALLBACK AddMonitor(HMONITOR mon, HDC, LPRECT, LPARAM lp)
 {
     MONITORINFO mi = { sizeof mi };
     GetMonitorInfoW(mon, &mi);
     Strip s; s.mon = mon; s.monRect = mi.rcMonitor;
-    g_strips.push_back(s);
+    ((std::vector<Strip>*)lp)->push_back(s);
     return TRUE;
+}
+
+// Do the strips still match the connected screens? Windows gives a screen a new handle when it goes
+// off and on, and with an old one no window seems to be on that screen: the strip disappears and a
+// full-screen app there no longer hides the bars. Checked once a second, in case a display change
+// was missed.
+static bool StripsStale()
+{
+    std::vector<Strip> now;
+    EnumDisplayMonitors(nullptr, nullptr, AddMonitor, (LPARAM)&now);
+    return !std::equal(now.begin(), now.end(), g_strips.begin(), g_strips.end(),
+                       [](const Strip& a, const Strip& b) { return a.mon == b.mon && EqualRect(&a.monRect, &b.monRect); });
 }
 
 static void CreateStrips()
 {
     // (Re)build after a monitor change: drop the old windows first
     std::vector<Strip> old; old.swap(g_strips);
-    EnumDisplayMonitors(nullptr, nullptr, AddMonitor, 0);
+    EnumDisplayMonitors(nullptr, nullptr, AddMonitor, (LPARAM)&g_strips);
     for (auto& s : g_strips)
     {
         s.hwnd = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE, CLASS_NAME, L"Menu bar",
@@ -1316,7 +1336,6 @@ static void CreateStrips()
     SetTarget(IsWindow(g_target) && IsAppWindow(g_target) ? g_target : IsAppWindow(fg) ? fg : GetShellWindow());
     UpdateMaximized();
     FixBarOrder();
-    if (!g_strips.empty()) SetTimer(g_strips[0].hwnd, ORDER_TIMER, 1000, nullptr);
 }
 
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmdLine, int)
@@ -1370,6 +1389,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmdLine, int)
     std::thread(VizThread).detach();
 
     CreateStrips();
+    SetTimer(g_msgWnd, ORDER_TIMER, 1000, nullptr); // on this window so it survives a moment with no screens
     HWINEVENTHOOK hook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, nullptr, OnForeground, 0, 0, WINEVENT_OUTOFCONTEXT);
     HWINEVENTHOOK minHook = SetWinEventHook(EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZESTART, nullptr, OnMinimize, 0, 0, WINEVENT_OUTOFCONTEXT);
     HWINEVENTHOOK moveHook = SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, nullptr, OnLocationChange, 0, 0, WINEVENT_OUTOFCONTEXT);

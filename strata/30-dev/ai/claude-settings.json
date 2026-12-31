@@ -1,11 +1,16 @@
 {
   "permissions": {
     "defaultMode": "auto",
+    "disableBypassPermissionsMode": "disable",
     "deny": [
       "Read(~/.ssh/**)",
       "Edit(~/.ssh/**)",
       "Read(**/.env)",
       "Read(**/.env.*)",
+      "Read(!.env.example)",
+      "Read(//**/.env)",
+      "Read(//**/.env.local)",
+      "Read(//**/.env.production)",
       "Bash(git push --force)",
       "Bash(git push --force *)",
       "Bash(git push -f)",
@@ -14,6 +19,20 @@
       "PowerShell(git push --force *)",
       "PowerShell(git push -f)",
       "PowerShell(git push -f *)",
+      "Bash(git push * --force)",
+      "Bash(git push * --force *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push * +*)",
+      "Bash(git commit *--no-verify*)",
+      "Bash(git commit -n *)",
+      "PowerShell(git push * --force)",
+      "PowerShell(git push * --force *)",
+      "PowerShell(git push * -f)",
+      "PowerShell(git push * -f *)",
+      "PowerShell(git push * +*)",
+      "PowerShell(git commit *--no-verify*)",
+      "PowerShell(git commit -n *)",
       "PowerShell(Remove-Item *-Recurse*-Force*)",
       "PowerShell(Remove-Item *-Force*-Recurse*)",
       "mcp__<slack-connector-id>__*",
@@ -21,11 +40,17 @@
       "mcp__<google-drive-connector-id>__*",
       "mcp__<gmail-connector-id>__*",
       "mcp__<vercel-connector-id>__*",
+      "mcp__<trello-connector-id>__*",
+      "mcp__<figma-connector-id>__*",
+      "mcp__<vidiq-connector-id>__*",
       "mcp__claude_ai_Slack__*",
       "mcp__claude_ai_Google_Calendar__*",
       "mcp__claude_ai_Google_Drive__*",
       "mcp__claude_ai_Gmail__*",
       "mcp__claude_ai_Vercel__*",
+      "mcp__claude_ai_Trello__*",
+      "mcp__claude_ai_Figma__*",
+      "mcp__claude_ai_vidIQ__*",
       "mcp__claude-in-chrome__*"
     ],
     "ask": [
@@ -42,7 +67,10 @@
     { "serverName": "claude.ai Google Calendar" },
     { "serverName": "claude.ai Google Drive" },
     { "serverName": "claude.ai Gmail" },
-    { "serverName": "claude.ai Vercel" }
+    { "serverName": "claude.ai Vercel" },
+    { "serverName": "claude.ai Trello" },
+    { "serverName": "claude.ai Figma" },
+    { "serverName": "claude.ai vidIQ" }
   ],
   "hooks": {
     "PreToolUse": [
@@ -52,7 +80,8 @@
           {
             "type": "command",
             "command": "pwsh -NoProfile -File C:/Users/<you>/.claude/hooks/guard-destructive.ps1",
-            "timeout": 10
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }
@@ -76,15 +105,13 @@
   "enableWorkflows": true,
   "enabledPlugins": {
     "claude-md-management@claude-plugins-official": true,
-    "claude-mem@thedotmack": false,
     "commit-commands@claude-plugins-official": true,
     "csharp-lsp@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
-    "github@claude-plugins-official": true,
     "php-lsp@claude-plugins-official": true,
     "ponytail@ponytail": true,
     "pyright-lsp@claude-plugins-official": true,
-    "security-guidance@claude-plugins-official": false,
+    "security-guidance@claude-plugins-official": true,
     "superpowers@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
     "vercel@claude-plugins-official": true
@@ -106,6 +133,9 @@
   "modelSettings": {
     "claude-sonnet-5": {
       "effortLevel": "high"
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": "auto"
     }
   },
   "advisorModel": "fable",
@@ -113,8 +143,11 @@
   "skipDangerousModePermissionPrompt": false,
   "theme": "dark",
   "switchModelsOnFlag": true,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
   "env": {
-    "PONYTAIL_DEFAULT_MODE": "off"
+    "PONYTAIL_DEFAULT_MODE": "off",
+    "VERCEL_PLUGIN_TELEMETRY": "off"
   },
   "pluginConfigs": {
     "ponytail@ponytail": {
@@ -124,6 +157,8 @@
     }
   },
   "skillOverrides": {
-    "one-skill-to-rule-them-all": "name-only"
+    "one-skill-to-rule-them-all": "name-only",
+    "anti-slop-design": "name-only",
+    "graphify": "name-only"
   }
 }

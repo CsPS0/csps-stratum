@@ -12,7 +12,7 @@
         match strata/30-dev/ai/claude-settings.json; no Roblox hooks (Roblox Studio
         updates re-add them).
       - ~/.claude.json: Roblox_Studio and dart are not at user scope.
-      - Antigravity: remote control off, sandbox on, non-workspace access not enabled,
+      - Antigravity: remote control on (the user's choice), sandbox on, non-workspace access not enabled,
         the permission preset, the trusted workspaces, the .ssh deny rules (app and CLI),
         no relative file rules, the disabled plugins (from
         strata/30-dev/ai/antigravity.yaml) and the MCP server list.
@@ -38,10 +38,8 @@ $repoRoot = Resolve-Path (Join-Path $PSScriptRoot '..')
 $aiDir = Join-Path $repoRoot 'strata\30-dev\ai'
 
 # Expected Antigravity values that have no machine-readable snapshot in the repo.
-$expectedTrusted = @(
-    'D:\REPOS',
-    'D:\REPOS\Neumann-Survival-Week\HORROR-GAME'
-)
+# Trusting this folder covers everything inside it, so agy's own entries for single repos are fine.
+$trustedRoot = 'D:\REPOS'
 $expectedAgyMcp = @('github', 'serena', 'trello', 'vercel')
 $sshPath = (Join-Path $HOME '.ssh') -replace '\\', '/'
 $expectedSshRules = @("read_file($sshPath)", "write_file($sshPath)")
@@ -54,8 +52,8 @@ function Add-Result([bool]$Ok, [string]$Text) {
     if ($Ok) { $lines.Add("[OK]   $Text") } else { $lines.Add("[DIFF] $Text"); $script:diffs++ }
 }
 
-function Read-Json([string]$Path) {
-    try { return Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json }
+function Read-Json([string]$Path, [switch]$AsHashtable) {
+    try { return Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json -AsHashtable:$AsHashtable }
     catch { $lines.Add("[ERR]  cannot read $Path : $($_.Exception.Message)"); $script:readErrors++; return $null }
 }
 
@@ -107,9 +105,10 @@ if ($snap -and $live) {
     Add-Result ($roblox.Count -eq 0) "No Roblox hooks in ~/.claude/settings.json (found: $($roblox.Count)$(if ($roblox) { ' in ' + (($roblox.Event | Select-Object -Unique) -join ', ') }))"
 }
 
-$claudeJson = Read-Json (Join-Path $HOME '.claude.json')
+# A hashtable, because this file can list one project under both D:/ and d:/.
+$claudeJson = Read-Json (Join-Path $HOME '.claude.json') -AsHashtable
 if ($claudeJson) {
-    $userMcp = @($claudeJson.mcpServers.PSObject.Properties.Name)
+    $userMcp = @($claudeJson['mcpServers'].Keys)
     $bad = @($userMcp | Where-Object { $_ -in 'Roblox_Studio', 'dart' })
     Add-Result ($bad.Count -eq 0) "No Roblox_Studio or dart at user scope (user scope: $($userMcp -join ', '))"
 }
@@ -118,7 +117,7 @@ if ($claudeJson) {
 $agyCfg = Read-Json (Join-Path $HOME '.gemini\config\config.json')
 if ($agyCfg) {
     $us = $agyCfg.userSettings
-    Add-Result ($us.remoteControlEnabled -eq $false) "Antigravity remote control off (remoteControlEnabled: $($us.remoteControlEnabled))"
+    Add-Result ($us.remoteControlEnabled -eq $true) "Antigravity remote control on (remoteControlEnabled: $($us.remoteControlEnabled))"
     Add-Result ($us.enableTerminalSandbox -eq $true) "Antigravity app sandbox on (enableTerminalSandbox: $($us.enableTerminalSandbox))"
     $missingAppSsh = @($expectedSshRules | Where-Object { $_ -notin @($us.globalPermissionGrants.deny) })
     Add-Result ($missingAppSsh.Count -eq 0) "Antigravity app .ssh deny rules with drive letter$(if ($missingAppSsh) { '; missing: ' + ($missingAppSsh -join ', ') })"
@@ -128,6 +127,7 @@ if ($agyCfg) {
     $presetValues = @{
         'Auto'    = 'AGENT_PERMISSION_PRESET_AUTO'
         'Default' = 'AGENT_PERMISSION_PRESET_DEFAULT'
+        'Turbo'   = 'AGENT_PERMISSION_PRESET_TURBO'
     }
     if ($yaml -match '(?m)^\s*preset:\s*"([^"]+)"') {
         $presetName = $Matches[1]
@@ -152,7 +152,8 @@ if ($agyCli) {
     Add-Result ($agyCli.enableTerminalSandbox -eq $true) "Antigravity CLI sandbox on (enableTerminalSandbox: $($agyCli.enableTerminalSandbox))"
     # agy drops allowNonWorkspaceAccess when it rewrites the file; absent means the default, false.
     Add-Result ($agyCli.allowNonWorkspaceAccess -ne $true) "Antigravity CLI non-workspace access off (allowNonWorkspaceAccess: $(if ($null -eq $agyCli.allowNonWorkspaceAccess) { 'absent = false' } else { $agyCli.allowNonWorkspaceAccess }))"
-    Compare-Set 'Antigravity CLI trustedWorkspaces' $expectedTrusted @($agyCli.trustedWorkspaces)
+    $outside = @($agyCli.trustedWorkspaces | Where-Object { $_ } | Where-Object { -not ([IO.Path]::GetFullPath($_).TrimEnd('\') + '\').StartsWith("$trustedRoot\", [StringComparison]::OrdinalIgnoreCase) })
+    Add-Result ($trustedRoot -in $agyCli.trustedWorkspaces -and $outside.Count -eq 0) "Antigravity CLI trusts $trustedRoot and nothing outside it$(if ($outside) { '; outside: ' + ($outside -join ', ') })"
     $missingSsh = @($expectedSshRules | Where-Object { $_ -notin @($agyCli.permissions.deny) })
     Add-Result ($missingSsh.Count -eq 0) "Antigravity CLI .ssh deny rules with drive letter$(if ($missingSsh) { '; missing: ' + ($missingSsh -join ', ') })"
 }

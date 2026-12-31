@@ -6,10 +6,10 @@ assistant:
   config_path: "~/.gemini"
 
 permissions:
-  preset: "Default"                   # Settings > Permissions > This Computer > Permission Preset (Settings > General > Global Permissions without remote agents)
+  preset: "Auto"                      # Settings > Permissions > This Computer > Permission Preset (Settings > General > Global Permissions without remote agents)
   terminal_sandbox: true              # config.json enableTerminalSandbox, CLI enableTerminalSandbox
   non_workspace_file_access: "ask"    # CLI allowNonWorkspaceAccess false (agy drops the key when it rewrites the file; the default is false)
-  remote_control: false
+  remote_control: true
   cli_deny_rules:                     # ~/.gemini/antigravity-cli/settings.json permissions.deny
     - "read_file / write_file on C:/Users/<you>/.ssh (Windows needs the drive letter: /Users/... does not match and breaks the terminal sandbox)"
     - "git push --force and -f (prefix and regex forms)"
